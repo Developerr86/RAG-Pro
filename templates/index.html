@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Mode Document Intelligence</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h2>Configuration</h2>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Select Mode</h3>
+                <div class="mode-options">
+                    <div class="mode-option active" data-mode="traditional">
+                        <input type="radio" name="mode" value="traditional" id="mode-traditional" checked>
+                        <div>
+                            <label for="mode-traditional">Traditional RAG</label>
+                            <div class="mode-description">Vector similarity search</div>
+                        </div>
+                    </div>
+                    <div class="mode-option" data-mode="agentic">
+                        <input type="radio" name="mode" value="agentic" id="mode-agentic">
+                        <div>
+                            <label for="mode-agentic">Agentic RAG</label>
+                            <div class="mode-description">LLM-driven search</div>
+                        </div>
+                    </div>
+                    <div class="mode-option" data-mode="vectorless">
+                        <input type="radio" name="mode" value="vectorless" id="mode-vectorless">
+                        <div>
+                            <label for="mode-vectorless">Vectorless RAG</label>
+                            <div class="mode-description">Tree structure navigation</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Upload Document</h3>
+                <div class="file-upload-container" id="dropZone">
+                    <input type="file" id="fileInput" class="file-input" accept=".pdf,.md,.txt">
+                    <div class="file-upload-text">
+                        Drop file here or click to upload<br>
+                        <small>PDF, Markdown, or TXT</small>
+                    </div>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+                <button class="btn btn-full" id="uploadBtn" disabled>Index Document</button>
+                <div id="uploadStatus"></div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Indexed Documents</h3>
+                <div class="doc-status-list" id="docStatusList">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <button class="btn btn-danger btn-full" id="clearBtn" style="display:none;">Clear All Documents</button>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Settings</h3>
+                <div class="setting-row">
+                    <label>Top-K Retrieval</label>
+                    <input type="range" id="topK" min="1" max="10" value="5">
+                    <div class="setting-value" id="topKValue">5</div>
+                </div>
+                <div class="setting-row" id="maxStepsRow" style="display:none;">
+                    <label>Max Agent Steps</label>
+                    <input type="range" id="maxSteps" min="1" max="10" value="5">
+                    <div class="setting-value" id="maxStepsValue">5</div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Multi-Mode Document Intelligence</h1>
+                <div class="current-mode">
+                    Current Mode: <span class="mode-badge" id="currentModeBadge">Traditional RAG</span>
+                </div>
+            </header>
+            
+            <div class="chat-container" id="chatContainer">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">📄</div>
+                    <h3>Welcome</h3>
+                    <p>Upload and index a document to begin chatting</p>
+                </div>
+            </div>
+            
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask a question..." disabled>
+                    <button class="send-btn" id="sendBtn" disabled>Send</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
