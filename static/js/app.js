@@ -58,7 +58,8 @@ function updateDocStatus(status) {
     const modes = [
         { key: 'traditional', name: 'Traditional RAG' },
         { key: 'agentic', name: 'Agentic RAG' },
-        { key: 'vectorless', name: 'Vectorless RAG' }
+        { key: 'vectorless', name: 'Vectorless RAG' },
+        { key: 'graph', name: 'Graph RAG' }
     ];
     
     let hasAnyDocs = false;
@@ -176,7 +177,8 @@ function selectMode(mode) {
     const modeNames = {
         traditional: 'Traditional RAG',
         agentic: 'Agentic RAG',
-        vectorless: 'Vectorless RAG'
+        vectorless: 'Vectorless RAG',
+        graph: 'Graph RAG'
     };
     currentModeBadge.textContent = modeNames[mode];
     
@@ -357,7 +359,7 @@ async function sendMessage() {
         const result = await response.json();
         
         if (response.ok) {
-            addMessage(result.answer, 'assistant', result.metrics, result.reasoning_trace);
+            addMessage(result.answer, 'assistant', result.metrics, result.reasoning_trace, result.graph_data);
         } else {
             addMessage(`Error: ${result.error}`, 'assistant');
         }
@@ -390,7 +392,7 @@ function renderMarkdown(text) {
 }
 
 // Add message to chat
-function addMessage(content, role, metrics = null, reasoningTrace = null) {
+function addMessage(content, role, metrics = null, reasoningTrace = null, graphData = null) {
     // Remove empty state if present
     const emptyState = document.getElementById('emptyState');
     if (emptyState) {
@@ -441,6 +443,21 @@ function addMessage(content, role, metrics = null, reasoningTrace = null) {
         `;
     }
     
+    let graphHtml = '';
+    if (graphData && graphData.nodes && graphData.nodes.length > 0) {
+        const graphContainerId = 'graph-' + Date.now();
+        graphHtml = `
+            <details class="graph-visualization-container">
+                <summary>View Graph Traversal (${graphData.total_nodes_visited} nodes, ${graphData.total_edges_traversed} edges)</summary>
+                <div id="${graphContainerId}" class="graph-canvas"></div>
+            </details>
+        `;
+        
+        setTimeout(() => {
+            renderGraph(graphContainerId, graphData);
+        }, 100);
+    }
+    
     // Render content as Markdown for assistant, escape HTML for user
     const contentHtml = role === 'assistant' 
         ? renderMarkdown(content)
@@ -450,10 +467,78 @@ function addMessage(content, role, metrics = null, reasoningTrace = null) {
         <div class="message-content">${contentHtml}</div>
         ${metricsHtml}
         ${traceHtml}
+        ${graphHtml}
     `;
     
     chatContainer.appendChild(messageDiv);
     chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// Render graph visualization
+function renderGraph(containerId, graphData) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    const nodes = graphData.nodes.map(node => ({
+        id: node.id,
+        label: node.label,
+        title: `Type: ${node.type}`
+    }));
+    
+    const edges = graphData.edges.map((edge, idx) => ({
+        from: edge.from,
+        to: edge.to,
+        label: edge.relationship,
+        arrows: 'to'
+    }));
+    
+    const data = {
+        nodes: new vis.DataSet(nodes),
+        edges: new vis.DataSet(edges)
+    };
+    
+    const options = {
+        nodes: {
+            color: {
+                background: '#6F4E37',
+                border: '#4A3428',
+                highlight: {
+                    background: '#8B6F4E',
+                    border: '#6F4E37'
+                }
+            },
+            font: {
+                color: '#FFFFFF',
+                face: 'Georgia, serif'
+            },
+            shape: 'box',
+            margin: 10
+        },
+        edges: {
+            color: {
+                color: '#6F4E37',
+                highlight: '#8B6F4E'
+            },
+            font: {
+                color: '#6F4E37',
+                size: 12,
+                face: 'Georgia, serif'
+            },
+            arrows: 'to',
+            smooth: {
+                type: 'continuous'
+            }
+        },
+        physics: {
+            stabilization: true,
+            barnesHut: {
+                gravitationalConstant: -2000,
+                springConstant: 0.04
+            }
+        }
+    };
+    
+    new vis.Network(container, data, options);
 }
 
 // Escape HTML

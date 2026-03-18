@@ -11,6 +11,7 @@ import PyPDF2
 from engine.traditional import TraditionalRAG
 from engine.agentic import AgenticRAG
 from engine.vectorless import VectorlessRAG
+from engine.graph import GraphRAG
 from utils.config import load_env_config
 from utils.metrics import MetricsLogger
 
@@ -25,19 +26,22 @@ Path(app.config['UPLOAD_FOLDER']).mkdir(exist_ok=True)
 rag_engines = {
     "traditional": None,
     "agentic": None,
-    "vectorless": None
+    "vectorless": None,
+    "graph": None
 }
 
 documents_indexed = {
     "traditional": False,
     "agentic": False,
-    "vectorless": False
+    "vectorless": False,
+    "graph": False
 }
 
 doc_info = {
     "traditional": None,
     "agentic": None,
-    "vectorless": None
+    "vectorless": None,
+    "graph": None
 }
 
 metrics_logger = MetricsLogger()
@@ -63,6 +67,12 @@ def initialize_engines():
         if rag_engines["vectorless"].has_documents():
             documents_indexed["vectorless"] = True
             doc_info["vectorless"] = {"name": "Previously indexed", "chunks": rag_engines["vectorless"].get_document_count()}
+    
+    if rag_engines["graph"] is None:
+        rag_engines["graph"] = GraphRAG()
+        if rag_engines["graph"].has_documents():
+            documents_indexed["graph"] = True
+            doc_info["graph"] = {"name": "Previously indexed", "chunks": rag_engines["graph"].get_document_count()}
 
 def extract_text_from_file(file_storage):
     """Extract text from uploaded file."""
@@ -108,6 +118,10 @@ def api_status():
         "vectorless": {
             "indexed": documents_indexed["vectorless"],
             "info": doc_info["vectorless"]
+        },
+        "graph": {
+            "indexed": documents_indexed["graph"],
+            "info": doc_info["graph"]
         }
     }
     
@@ -153,6 +167,14 @@ def upload_document():
             doc_info["vectorless"] = {
                 "name": filename,
                 "chunks": result.get('total_nodes', 0)
+            }
+        
+        elif mode == "graph":
+            result = rag_engines["graph"].index_document(text, doc_id)
+            documents_indexed["graph"] = True
+            doc_info["graph"] = {
+                "name": filename,
+                "chunks": result.get('chunks_indexed', 0)
             }
         
         return jsonify({
@@ -227,6 +249,19 @@ def chat():
             )
             metrics_logger.log_reasoning_trace(result.get('reasoning_trace', []))
         
+        elif mode == "graph":
+            engine = rag_engines["graph"]
+            
+            metrics_logger.start_retrieval()
+            result = engine.query(query)
+            metrics_logger.end_retrieval()
+            
+            metrics_logger.log_tokens(
+                result['usage']['prompt_tokens'],
+                result['usage']['completion_tokens']
+            )
+            metrics_logger.log_reasoning_trace(result.get('reasoning_trace', []))
+        
         metrics = metrics_logger.end_query()
         
         response = {
@@ -236,6 +271,9 @@ def chat():
         
         if 'reasoning_trace' in result:
             response['reasoning_trace'] = result['reasoning_trace']
+        
+        if 'graph_data' in result:
+            response['graph_data'] = result['graph_data']
         
         return jsonify(response)
         
@@ -270,6 +308,11 @@ def clear_documents():
             rag_engines["vectorless"].clear_documents()
             documents_indexed["vectorless"] = False
             doc_info["vectorless"] = None
+        
+        if mode == 'all' or mode == 'graph':
+            rag_engines["graph"].clear_collection()
+            documents_indexed["graph"] = False
+            doc_info["graph"] = None
         
         return jsonify({"success": True, "message": "Documents cleared"})
         

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Multi-Mode Document Intelligence</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 </head>
 <body>
     <div class="app-container">
@@ -36,6 +37,13 @@
                         <div>
                             <label for="mode-vectorless">Vectorless RAG</label>
                             <div class="mode-description">Tree structure navigation</div>
+                        </div>
+                    </div>
+                    <div class="mode-option" data-mode="graph">
+                        <input type="radio" name="mode" value="graph" id="mode-graph">
+                        <div>
+                            <label for="mode-graph">Graph RAG</label>
+                            <div class="mode-description">Knowledge graph traversal</div>
                         </div>
                     </div>
                 </div>
