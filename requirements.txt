@@ -22,3 +22,9 @@ networkx>=3.0
 
 # Optional: For better embeddings
 tiktoken>=0.5.0
+
+# NLP for NER and keyword extraction
+spacy>=3.5.0
+
+# BM25 for keyword-based scoring
+rank_bm25>=0.2.0
