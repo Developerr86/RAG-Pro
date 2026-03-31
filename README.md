@@ -1,6 +1,6 @@
 # Multi-Mode Document Intelligence
 
-A Flask web application for comparing three distinct retrieval strategies using a shared OpenAI-compatible LLM backend. Features a minimal white & coffee design with serif typography.
+A Flask web application for comparing five distinct retrieval strategies using a shared OpenAI-compatible LLM backend. Features a minimal white & coffee design with serif typography.
 
 ![Flask](https://img.shields.io/badge/flask-v2.3+-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
@@ -10,6 +10,8 @@ A Flask web application for comparing three distinct retrieval strategies using 
 - **Mode 1: Traditional RAG** - Vector similarity search using ChromaDB with local embeddings
 - **Mode 2: Agentic RAG** - LLM-driven search with reasoning and expansion
 - **Mode 3: Vectorless RAG** - PageIndex tree structure with human-like navigation
+- **Mode 4: Graph RAG** - Knowledge graph with entity extraction and graph traversal
+- **Mode 5: Hybrid Keyword RAG** - BM25 + semantic search with cross-encoder re-ranking
 
 ### UI Features
 
@@ -89,7 +91,9 @@ RAGPro/
 ├── engine/                    # RAG engine implementations
 │   ├── traditional.py         # Mode 1: ChromaDB with local embeddings
 │   ├── agentic.py             # Mode 2: Agentic RAG with LLM-driven search
-│   └── vectorless.py          # Mode 3: PageIndex tree structure
+│   ├── vectorless.py          # Mode 3: PageIndex tree structure
+│   ├── graph.py               # Mode 4: Knowledge graph with entity extraction
+│   └── hybrid_keyword.py      # Mode 5: BM25 + semantic with cross-encoder
 │
 ├── utils/                     # Utility modules
 │   ├── config.py              # Environment configuration loader
@@ -114,6 +118,8 @@ RAGPro/
    - Traditional RAG: Fast vector similarity search
    - Agentic RAG: Adaptive multi-step reasoning
    - Vectorless RAG: Hierarchical tree navigation
+   - Graph RAG: Knowledge graph exploration with entity linking
+   - Hybrid Keyword RAG: Combined BM25 and semantic with re-ranking
 
 2. **Upload a Document** (PDF, Markdown, or TXT)
    - Drag & drop or click to select
@@ -148,6 +154,18 @@ RAGPro/
 - LLM navigates like a human (ToC → Sections → Content)
 - No embeddings or vector DB needed
 - Fully explainable retrieval paths
+
+### Graph RAG
+- LLM extracts entities and relationships from documents
+- Builds knowledge graph using NetworkX
+- Entity-aware search with graph traversal
+- Explains reasoning through entity connections
+
+### Hybrid Keyword RAG
+- Combines semantic embeddings with BM25 keyword search
+- Uses spaCy for NLP feature extraction (NER, keywords)
+- Reciprocal Rank Fusion (RRF) merges search results
+- Cross-Encoder re-ranking for improved relevance
 
 ## API Endpoints
 
